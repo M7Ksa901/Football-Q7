@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football Top 10</title>
+<style>
+:root{--bg:#07130d;--card:#0f2318;--line:#24503a;--g:#2ee57a;--y:#ffd23f;--t:#f2fff7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.7 Tahoma,"Segoe UI",sans-serif}
+main{max-width:900px;margin:auto;padding:16px}
+header{text-align:center;padding:28px 12px;border-bottom:3px solid var(--t);background:repeating-linear-gradient(90deg,#0b2a19 0 60px,#0e3320 60px 120px)}
+h1{margin:0;font-size:clamp(2rem,8vw,3.6rem);direction:ltr}
+h2{color:var(--y);margin:24px 0 8px;font-size:1.2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+button,select,input{font:inherit;color:var(--t);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button{cursor:pointer;transition:.2s}
+button:hover:not(:disabled){border-color:var(--g);transform:translateY(-2px)}
+.card{text-align:right;min-height:90px}.card b{display:block;color:var(--g)}
+.opt{display:block;width:100%;margin:8px 0}
+.ok{background:#12663a!important}.no{background:#7a2430!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:360px;margin:auto}
+.xo button{aspect-ratio:1;font-size:1.6rem;overflow:hidden;padding:2px}
+.win{animation:p .6s 3}@keyframes p{50%{transform:scale(1.12);background:var(--y)}}
+a{color:var(--g)}
+</style>
+</head>
+<body>
+<header><h1>⚽ Football Top 10</h1><div id="stats"></div></header>
+<main id="app"></main>
+
+<!-- ========== بنك الأسئلة (منفصل عن كود اللعبة) ==========
+ النمط|البطولة|الصعوبة 1-3|السؤال|الإجابة الصحيحة|خطأ|خطأ|خطأ|الشرح
+ للسؤال الكتابي: ضع الإجابات المقبولة مفصولة بـ ; ولا تضع خيارات خاطئة (اترك 3 خانات فارغة) -->
+<script id="bank" type="text/plain">
+who|wc|1|لاعب برازيلي؛ فاز بكأس العالم 3 مرات؛ ارتبط اسمه بنادي سانتوس|بيليه|رونالدو|روماريو|زيكو|توّج في 1958 و1962 و1970.
+who|wc|2|مهاجم ألماني؛ اشتهر بالشقلبة بعد التسجيل؛ سجل 16 هدفًا في المونديال|ميروسلاف كلوزه|غيرد مولر|توماس مولر|يورغن كلينسمان|سجلها بين 2002 و2014.
+who|ucl|2|حارس إسباني؛ نشأ في ريال مدريد؛ انتقل إلى بورتو عام 2015|إيكر كاسياس|بيبي رينا|فيكتور فالديس|دافيد دي خيا|قائد ريال مدريد التاريخي.
+who|epl|1|مهاجم فرنسي؛ لعب ليوفنتوس؛ هداف أرسنال التاريخي|تييري هنري|نيكولا أنيلكا|روبير بيريس|أوليفييه جيرو|سجل لأرسنال 228 هدفًا.
+career|ucl|2|سبورتينغ ← مانشستر يونايتد ← ريال مدريد ← يوفنتوس|كريستيانو رونالدو|لويس فيغو|ناني|أنخيل دي ماريا|المسيرة حتى 2021.
+career|epl|2|ساوثهامبتون ← توتنهام ← ريال مدريد|غاريث بيل|لوكا مودريتش|ثيو والكوت|آدم لالانا|انتقل إلى ريال مدريد عام 2013.
+career|liga|2|غريميو ← باريس سان جيرمان ← برشلونة ← ميلان|رونالدينيو|ريفالدو|نيمار|كافو|المسيرة حتى 2011.
+career|bl|2|بوروسيا دورتموند ← بايرن ميونخ ← برشلونة|روبرت ليفاندوفسكي|ماريو غوتزه|ماتس هوملز|إلكاي غوندوغان|بدأ قبل دورتموند في بولندا.
+club|seriea|1|نادٍ من تورينو يلقب بالسيدة العجوز|يوفنتوس|تورينو|ميلان|روما|هو الأكثر تتويجًا بالدوري الإيطالي.
+club|bl|1|ملعبه سيغنال إيدونا بارك وجماهيره «الجدار الأصفر»|بوروسيا دورتموند|شالكه|بايرن ميونخ|كولن|بطل دوري الأبطال 1997.
+club|spl|1|نادٍ من الرياض يلقب بالزعيم|الهلال|النصر|الشباب|الرياض|الأكثر تتويجًا بالدوري السعودي.
+year|wc|1|في أي عام استضافت قطر كأس العالم؟|2022|2018|2014|2026|فازت الأرجنتين باللقب.
+year|euro|2|في أي عام توجت اليونان بلقب اليورو؟|2004|2000|2008|1996|هزمت البرتغال 1-0 في النهائي.
+year|ucl|2|في أي عام كانت «ريمونتادا إسطنبول» لليفربول؟|2005|2007|2003|2008|عاد من 0-3 أمام ميلان.
+tf|epl|1|أنهى أرسنال موسم 2003-04 في الدوري دون خسارة|صح|خطأ|||38 مباراة بلا هزيمة.
+tf|wc|2|فازت هولندا بكأس العالم مرة واحدة|خطأ|صح|||خسرت النهائي 3 مرات ولم تتوج.
+tf|uel|2|إشبيلية هو الأكثر تتويجًا بالدوري الأوروبي وكأس الاتحاد الأوروبي|صح|خطأ|||7 ألقاب حتى 2023.
+odd|wc|1|أي منتخب لم يفز بكأس العالم حتى 2026؟|هولندا|الأوروغواي|إنجلترا|إسبانيا|الثلاثة الآخرون أبطال سابقون.
+odd|ucl|2|أي نادٍ لم يفز بدوري الأبطال قبل 2024؟|أتلتيكو مدريد|أياكس|بورتو|أستون فيلا|خسر أتلتيكو 3 نهائيات.
+odd|l1|2|أي نادٍ ليس فرنسيًا؟|أندرلخت|ليل|نانت|لانس|أندرلخت بلجيكي.
+record|wc|2|من صاحب أسرع هدف في تاريخ كأس العالم؟|هاكان شوكور|كلينت ديمبسي|بريان روبسون|بيليه|بعد نحو 11 ثانية عام 2002.
+record|liga|2|من سجل 50 هدفًا في الليغا موسم 2011-12؟|ليونيل ميسي|كريستيانو رونالدو|لويس سواريز|هوغو سانشيز|رقم قياسي لموسم واحد.
+record|bl|2|من سجل 41 هدفًا في البوندسليغا موسم 2020-21؟|روبرت ليفاندوفسكي|غيرد مولر|إيرلينغ هالاند|كلاوس فيشر|حطم رقم مولر (40).
+record|epl|2|من سجل 36 هدفًا في البريميرليغ موسم 2022-23؟|إيرلينغ هالاند|هاري كين|محمد صلاح|آلان شيرر|رقم قياسي لموسم من 38 جولة.
+first|wc|2|أي منتخب فاز بأول كأس عالم عام 1930؟|الأوروغواي|الأرجنتين|البرازيل|إيطاليا|استضافت البطولة أيضًا.
+first|euro|3|من فاز بأول بطولة أمم أوروبا عام 1960؟|الاتحاد السوفيتي|يوغوسلافيا|إسبانيا|تشيكوسلوفاكيا|هزم يوغوسلافيا 2-1.
+first|copa|3|أي منتخب فاز بأول كوبا أمريكا عام 1916؟|الأوروغواي|الأرجنتين|البرازيل|تشيلي|أقيمت في الأرجنتين.
+first|ucl|2|من فاز بأول كأس أوروبية للأندية البطلة؟|ريال مدريد|ريمس|ميلان|بنفيكا|نهائي 1956 أمام ريمس.
+type|epl|2|اكتب اسم النادي بطل البريميرليغ موسم 2015-16|ليستر;ليستر سيتي|||||حقق اللقب بقيادة رانييري.
+type|wc|2|اكتب اسم هداف مونديال 2014|خاميس رودريغيز;خاميس;رودريغيز|||||سجل 6 أهداف.
+type|euro|3|من سجل هدف فوز البرتغال بنهائي يورو 2016؟|إيدر;ايدر|||||في الوقت الإضافي ضد فرنسا.
+</script>
+
+<script>
+const C={all:'عشوائي',epl:'الإنجليزي',liga:'الإسباني',seriea:'الإيطالي',bl:'الألماني',l1:'الفرنسي',spl:'روشن',ucl:'الأبطال',uel:'الأوروبي',euro:'اليورو',wc:'كأس العالم',copa:'كوبا أمريكا'};
+const SRC={epl:'premierleague.com',liga:'laliga.com',seriea:'legaseriea.it',bl:'bundesliga.com',l1:'ligue1.com',spl:'spl.com.sa',ucl:'uefa.com',uel:'uefa.com',euro:'uefa.com',wc:'fifa.com',copa:'copaamerica.com'};
+const BANK=document.getElementById('bank').textContent.trim().split('\n').map(l=>{const [g,c,d,q,a,w1,w2,w3,e]=l.split('|');return{g,c,d:+d,q,a,w:[w1,w2,w3].filter(Boolean),e}});
+const GAMES=[
+['معلومات',[['who','من أنا؟','تلميحات متدرجة، وكلما قلّت زادت نقاطك'],['career','مسار اللاعب','اعرفه من أنديته'],['club','خمن النادي','من تاريخه ولقبه'],['year','خمن السنة','متى حدث ذلك؟'],['tf','صح أم خطأ','احكم على المعلومة'],['odd','المختلف','واحد لا ينتمي للمجموعة'],['record','الأرقام القياسية','أصحاب الأرقام'],['first','الأول','أول من حقق الإنجاز'],['type','اكتب الإجابة','بلا خيارات']]],
+['تحدي وسرعة',[['speed','سباق 60 ثانية','أكبر عدد من الإجابات'],['top','Top 10','اكتب القائمة كاملة'],['hl','أعلى أم أقل','من لديه ألقاب أكثر؟']]],
+['يومية',[['daily','تحدي اليوم','5 أسئلة تتغير يوميًا']]],
+['XO الكروية',[['xo1','XO تقليدية','⚽ ضد 🏆'],['xo2','XO اللاعبين','كل لاعب يختار نجمه'],['xo3','XO الأندية','ناديك ضد ناديه'],['xo4','Football XO','أجب صح لتضع رمزك']]]];
+const NAME=Object.fromEntries(GAMES.flatMap(s=>s[1].map(g=>[g[0],g])));
+const $=s=>document.querySelector(s),app=$('#app');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={xp:0,h:[]};try{S=JSON.parse(localStorage.ft10)||S}catch(e){}
+let timer;
+function save(){try{localStorage.ft10=JSON.stringify(S)}catch(e){}stats()}
+function stats(){$('#stats').textContent=`المستوى ${1+(S.xp/200|0)} | XP ${S.xp}`}
+function view(h){clearInterval(timer);app.innerHTML=h;scrollTo(0,0)}
+const back='<button onclick="home()">الصفحة الرئيسية</button>';
+function home(){
+ const best=[...S.h].sort((a,b)=>b.p-a.p).slice(0,5);
+ view(GAMES.map(([t,l])=>`<h2>${t}</h2><div class="grid">${l.map(g=>`<button class="card" onclick="start('${g[0]}')"><b>${g[1]}</b>${g[2]}</button>`).join('')}</div>`).join('')
+ +`<h2>أفضل نتائجك على هذا الجهاز</h2>${best.map((r,i)=>`<div>${i+1}. ${r.n}: ${r.p} نقطة (${r.t})</div>`).join('')||'العب أول جولة لتظهر هنا.'}<h2>آخر النتائج</h2>${S.h.slice(-5).reverse().map(r=>`<div>${r.n}: ${r.p}</div>`).join('')||'لا توجد بعد.'}`);
+}
+function record(g,p){S.xp+=p;S.h.push({n:NAME[g][1],p,t:new Date().toLocaleDateString('ar')});S.h=S.h.slice(-50);save()}
+function start(g){
+ if(g.startsWith('xo'))return xoSetup(g);
+ const quiz=!['top','hl','daily'].includes(g);
+ view(`<h2>${NAME[g][1]}</h2><p>${NAME[g][2]}. النقاط حسب الصعوبة، مع مكافأة للسرعة وللإجابات المتتالية.</p>${quiz?`<div class="row"><select id="c">${Object.entries(C).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select id="d"><option value="0">كل المستويات</option><option value="1">سهل</option><option value="2">متوسط</option><option value="3">صعب</option></select><label><input type="checkbox" id="tm"> مؤقت 20 ثانية</label></div>`:''}<div class="row"><button onclick="play('${g}')">ابدأ اللعب</button>${back}</div><p id="msg"></p>`);
+}
+let R;
+function play(g){
+ if(g==='top')return topGame();
+ if(g==='hl')return hlGame(0);
+ let qs,c='all',d=0,tm=false;
+ if(g==='daily'){const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);qs=[0,1,2,3,4].map(i=>BANK[(day*5+i)%BANK.length])}
+ else{c=$('#c').value;d=+$('#d').value;tm=$('#tm').checked;
+  qs=shuffle(BANK.filter(q=>(g==='speed'||q.g===g)&&(c==='all'||q.c===c)&&(!d||q.d===d)));
+  if(g!=='speed')qs=qs.slice(0,10)}
+ if(!qs.length){$('#msg').textContent='لا توجد أسئلة بهذا الاختيار بعد. جرّب «عشوائي» أو «كل المستويات».';return}
+ R={g,qs,i:0,p:0,s:0,log:[],tm,end:g==='speed'?Date.now()+60000:0};ask();
+}
+function ask(){
+ const q=R.qs[R.i];if(!q)return finish();
+ const clues=q.g==='who'?q.q.split('؛'):null;R.shown=1;R.t=Date.now();R.done=false;
+ view(`<div class="row">سؤال ${R.i+1} | النقاط ${R.p} | سلسلة ${R.s} 🔥 <b id="clk"></b></div><h2 id="qt">${clues?clues[0]:q.q}</h2>${clues?'<button id="more">تلميح آخر</button>':''}<div id="ans">${q.g==='type'?'<input id="in" placeholder="إجابتك"> <button id="go">تأكيد</button>':shuffle([q.a,...q.w]).map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="fb"></div>${back}`);
+ if(clues)$('#more').onclick=e=>{$('#qt').textContent=clues.slice(0,++R.shown).join(' • ');if(R.shown>=clues.length)e.target.remove()};
+ if(q.g==='type')$('#go').onclick=()=>answer($('#in').value);
+ else app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.textContent,b));
+ if(R.tm||R.end){const tick=()=>{const left=Math.ceil(((R.end||R.t+20000)-Date.now())/1000);$('#clk').textContent='⏱ '+Math.max(0,left);if(left<=0){clearInterval(timer);R.end?finish():answer('')}};tick();timer=setInterval(tick,250)}
+}
+const norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,' ').toLowerCase();
+function answer(v,btn){
+ if(R.done)return;R.done=true;if(!R.end)clearInterval(timer);
+ const q=R.qs[R.i],ok=q.a.split(';').some(a=>norm(a)===norm(v));
+ let pts=0;
+ if(ok){R.s++;pts=q.d*10+((Date.now()-R.t)<7000?5:0)+Math.min(R.s-1,5)*2-(q.g==='who'?(R.shown-1)*3:0);R.p+=pts}else R.s=0;
+ R.log.push({q:q.q,v,a:q.a.split(';')[0],ok});
+ app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.a)b.classList.add('ok')});
+ if(btn&&!ok)btn.classList.add('no');
+ if($('#go'))$('#go').disabled=true;
+ $('#fb').innerHTML=`<p>${ok?'✅ صحيح، +'+pts:'❌ الإجابة: '+q.a.split(';')[0]}<br>${q.e}<br>للتحقق: <a target="_blank" href="https://www.${SRC[q.c]}">${SRC[q.c]}</a></p><button id="nx">التالي</button>`;
+ $('#nx').onclick=()=>{R.i++;ask()};
+}
+function finish(){
+ record(R.g,R.p);
+ view(`<h2>نتيجتك: ${R.p} نقطة | ${R.log.filter(x=>x.ok).length} من ${R.log.length}</h2>${R.log.map(x=>`<p>${x.ok?'✅':'❌'} ${x.q}<br>الصحيح: ${x.a}${x.ok?'':' | إجابتك: <span></span>'}</p>`).join('')}<div class="row"><button onclick="start('${R.g}')">إعادة المحاولة</button>${back}</div>`);
+ const sp=app.querySelectorAll('span');R.log.filter(x=>!x.ok).forEach((x,i)=>sp[i].textContent=x.v||'لا شيء');
+}
+const TOPS=[
+['هدافو البريميرليغ العشرة حتى نهاية موسم 2021-22 (اكتب اسم الشهرة)','شيرر,روني,كول,أغويرو,كين,لامبارد,هنري,فاولر,ديفو,أوين'],
+['المنتخبات الثمانية الفائزة بكأس العالم حتى 2026','البرازيل,ألمانيا,إيطاليا,الأرجنتين,فرنسا,الأوروغواي,إنجلترا,إسبانيا'],
+['الأندية السبعة الفائزة بالبريميرليغ (1992 حتى 2025)','مانشستر يونايتد,مانشستر سيتي,تشيلسي,أرسنال,ليفربول,بلاكبيرن,ليستر']];
+function topGame(){
+ const [t,s]=shuffle(TOPS)[0],l=s.split(','),found=new Set;let lives=5;
+ view(`<h2>${t}</h2><div id="list"></div><div class="row"><input id="in"><button id="go">خمّن</button></div><p id="m"></p><div class="row"><button onclick="play('top')">قائمة جديدة</button>${back}</div>`);
+ const draw=all=>$('#list').innerHTML=l.map((n,i)=>`<div>${i+1}. ${found.has(n)||all?n:'؟؟؟'}</div>`).join('');draw();
+ $('#go').onclick=()=>{const v=norm($('#in').value);if(!v)return;const hit=l.find(n=>norm(n)===v);$('#in').value='';
+  if(hit)found.add(hit);else lives--;
+  const over=!lives||found.size===l.length;draw(over);
+  $('#m').textContent=over?`انتهت الجولة: ${found.size*10} نقطة`:`${hit?'✅':'❌'} المحاولات الخاطئة المتبقية: ${lives}`;
+  if(over){$('#go').disabled=true;record('top',found.size*10)}};
+}
+const HL=[['كأس العالم (حتى 2022)',{البرازيل:5,ألمانيا:4,الأرجنتين:3,فرنسا:2,إنجلترا:1}],['دوري الأبطال (حتى 2023-24)',{'ريال مدريد':15,ميلان:7,برشلونة:5,أياكس:4,إنتر:3,تشيلسي:2,'مانشستر سيتي':1}]];
+function hlGame(sc){
+ const [t,o]=shuffle(HL)[0],[a,b]=shuffle(Object.keys(o));
+ view(`<h2>من لديه ألقاب أكثر في ${t}؟</h2><button class="opt">${a}</button><button class="opt">${b}</button><p id="m">السلسلة: ${sc}</p>${back}`);
+ app.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{
+  app.querySelectorAll('.opt').forEach(y=>y.disabled=true);
+  const ok=o[x.textContent]===Math.max(o[a],o[b]);x.classList.add(ok?'ok':'no');
+  if(!ok)record('hl',sc*10);
+  $('#m').innerHTML=`${a}: ${o[a]} | ${b}: ${o[b]}<br><button id="nx">${ok?'التالي':'إعادة المحاولة'}</button>`;
+  $('#nx').onclick=()=>hlGame(ok?sc+1:0)});
+}
+function xoSetup(g){
+ const def={xo1:['⚽','🏆'],xo2:['ميسي','رونالدو'],xo3:['الهلال','النصر'],xo4:['⚽','🏆']}[g];
+ view(`<h2>${NAME[g][1]}</h2><p>لاعبان على الجهاز نفسه. ثلاثة رموز متتالية تفوز.${g==='xo4'?' أجب عن سؤال قبل كل رمز، والخطأ يضيع دورك.':''}</p><div class="row"><input id="a" value="${def[0]}" maxlength="10"><input id="b" value="${def[1]}" maxlength="10"><button id="go">ابدأ</button>${back}</div>`);
+ $('#go').onclick=()=>xo(g,[$('#a').value||def[0],$('#b').value||def[1]],[0,0,0]);
+}
+function xo(g,n,sc){
+ const B=Array(9).fill(null);let t=(sc[0]+sc[1]+sc[2])%2,over=false;
+ view(`<h2 id="m"></h2><div class="xo">${'<button></button>'.repeat(9)}</div><div id="q"></div><p id="s"></p><div class="row"><button id="re">إعادة المباراة</button>${back}</div>`);
+ const cells=[...app.querySelectorAll('.xo button')],msg=x=>$('#m').textContent=x||'دور: '+n[t],score=()=>$('#s').textContent=`${n[0]}: ${sc[0]} | ${n[1]}: ${sc[1]} | تعادل: ${sc[2]}`;
+ msg();score();$('#re').onclick=()=>xo(g,n,sc);
+ function place(i){
+  B[i]=t;cells[i].textContent=n[t];cells[i].style.color=t?'var(--y)':'var(--g)';
+  const w=['012','345','678','036','147','258','048','246'].find(l=>[...l].every(k=>B[k]===t));
+  if(w){over=true;sc[t]++;[...w].forEach(k=>cells[k].classList.add('win'));msg('🎉 الفائز: '+n[t])}
+  else if(B.every(v=>v!==null)){over=true;sc[2]++;msg('تعادل')}
+  else{t=1-t;msg()}score();
+ }
+ cells.forEach((c,i)=>c.onclick=()=>{
+  if(over||B[i]!==null||$('#q').innerHTML)return;
+  if(g!=='xo4')return place(i);
+  const q=shuffle(BANK.filter(q=>q.w.length))[0];
+  $('#q').innerHTML=`<h2>${q.g==='who'?'من أنا؟ ':''}${q.q}</h2>${shuffle([q.a,...q.w]).map(o=>`<button class="opt">${o}</button>`).join('')}`;
+  $('#q').querySelectorAll('button').forEach(b=>b.onclick=()=>{const ok=b.textContent===q.a;$('#q').innerHTML='';if(ok)place(i);else{t=1-t;msg('إجابة خاطئة، الدور الآن: '+n[t])}});
+ });
+}
+stats();home();
+</script>
+</body>
+</html>
